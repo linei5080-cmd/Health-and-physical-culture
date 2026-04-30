@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitPro | نظام اللياقة المتكامل</title>
+    <style>
+        :root {
+            --bg-color: #eef2f3;
+            --main-color: #2ecc71;
+            --accent-color: #3498db;
+            --danger-color: #e74c3c;
+            --text-dark: #2c3e50;
+            --shadow: 8px 8px 16px #d1d9e6, -8px -8px 16px #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--bg-color);
+            padding: 25px;
+            border-radius: 35px;
+            box-shadow: var(--shadow);
+        }
+
+        h2, h3 { color: var(--text-dark); text-align: center; }
+
+        /* حقول الإدخال بشكل بارز */
+        input, select {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 15px;
+            background: var(--bg-color);
+            box-shadow: inset 4px 4px 8px #d1d9e6, inset -4px -4px 8px #ffffff;
+            box-sizing: border-box;
+            font-size: 16px;
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin: 15px 0;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-start { background: var(--main-color); color: white; }
+        .btn-add { background: var(--accent-color); color: white; padding: 10px; font-size: 14px; }
+        button:active { box-shadow: inset 2px 2px 5px #b1b9c6; transform: scale(0.98); }
+
+        /* لوحة النتائج */
+        .dashboard { display: none; }
+        .card-stat {
+            padding: 20px;
+            border-radius: 20px;
+            background: var(--bg-color);
+            box-shadow: var(--shadow);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .val-big { font-size: 32px; font-weight: 900; color: var(--main-color); }
+        
+        .progress-bar {
+            height: 15px;
+            background: #ddd;
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+            box-shadow: inset 2px 2px 5px #ccc;
+        }
+        #fill { height: 100%; width: 100%; background: var(--main-color); transition: 0.4s; }
+
+        .bmi-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: white;
+            margin-top: 5px;
+        }
+
+        .section { margin-top: 25px; padding-top: 15px; border-top: 1px solid #d1d9e6; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- شاشة إدخال البيانات -->
+    <div id="setup">
+        <h2>أهلاً بك في FitPro 🥗</h2>
+        <input id="name" type="text" placeholder="الاسم">
+        <input id="age" type="number" placeholder="العمر">
+        <input id="w" type="number" placeholder="الوزن (كجم)">
+        <input id="h" type="number" placeholder="الطول (سم)">
+        <select id="gen">
+            <option value="m">ذكر</option>
+            <option value="f">أنثى</option>
+        </select>
+        <button class="btn-start" onclick="init()">بدء الحساب الذكي</button>
+    </div>
+
+    <!-- شاشة لوحة التحكم -->
+    <div id="dash" class="dashboard">
+        <div class="card-stat">
+            <h3 id="hi">مرحباً</h3>
+            <div class="val-big" id="rem">0</div>
+            <div>سعرة متبقية لليوم</div>
+            <div class="progress-bar"><div id="fill"></div></div>
+            <div id="bmiInfo">
+                <span id="bmiVal" style="font-weight: bold;">BMI: 0</span>
+                <span id="bmiStatus" class="bmi-badge">---</span>
+            </div>
+        </div>
+
+        <div class="section">
+            <label>🍎 إضافة طعام</label>
+            <select id="food">
+                <option value="250">صدر دجاج (250 سعرة)</option>
+                <option value="400">صحن أرز كبير (400 سعرة)</option>
+                <option value="120">شوفان بالحليب (120 سعرة)</option>
+                <option value="550">بيتزا شريحتين (550 سعرة)</option>
+                <option value="95">بيضة مسلوقة (95 سعرة)</option>
+            </select>
+            <button class="btn-add" onclick="eat()">تناول الوجبة</button>
+        </div>
+
+        <div class="section">
+            <label>🏃‍♂️ تسجيل نشاط رياضي</label>
+            <select id="work">
+                <option value="150">مشي (150 سعرة/30د)</option>
+                <option value="350">هرولة (350 سعرة/30د)</option>
+                <option value="450">سباحة مكثفة (450 سعرة/30د)</option>
+                <option value="300">حديد/مقاومة (300 سعرة/45د)</option>
+                <option value="100">يوغا (100 سعرة/30د)</option>
+            </select>
+            <button class="btn-add" style="background:var(--text-dark)" onclick="burn()">حرق السعرات</button>
+        </div>
+
+        <button onclick="location.reload()" style="background:none; box-shadow:none; font-size:12px; color:#888;">إعادة تصفير البرنامج</button>
+    </div>
+</div>
+
+<script>
+    let target = 0;
+    let current = 0;
+
+    function init() {
+        let n = document.getElementById('name').value;
+        let a = parseInt(document.getElementById('age').value);
+        let w = parseFloat(document.getElementById('w').value);
+        let h = parseFloat(document.getElementById('h').value);
+        let g = document.getElementById('gen').value;
+
+        if(!n || !w || !h) return alert("فضلاً عبئ بياناتك");
+
+        // حساب السعرات الأساسية
+        target = (g=='m') ? (10*w + 6.25*h - 5*a + 5) : (10*w + 6.25*h - 5*a - 161);
+        target = Math.round(target * 1.3); // نشاط متوسط
+        current = target;
+
+        // حساب BMI
+        let bmi = (w / ((h/100)*(h/100))).toFixed(1);
+        document.getElementById('bmiVal').innerText = "كتلة الجسم: " + bmi;
+        
+        let status = document.getElementById('bmiStatus');
+        if(bmi < 18.5) { status.innerText = "نقص وزن"; status.style.background = "#f1c40f"; }
+        else if(bmi < 25) { status.innerText = "مثالي"; status.style.background = "#27ae60"; }
+        else { status.innerText = "زيادة وزن"; status.style.background = "#e67e22"; }
+
+        document.getElementById('hi').innerText = "أهلاً " + n;
+        document.getElementById('setup').style.display = 'none';
+        document.getElementById('dash').style.display = 'block';
+        update();
+    }
+
+    function eat() {
+        current -= parseInt(document.getElementById('food').value);
+        update();
+    }
+
+    function burn() {
+        current += parseInt(document.getElementById('work').value);
+        update();
+    }
+
+    function update() {
+        let remDisp = document.getElementById('rem');
+        remDisp.innerText = current;
+        
+        let p = (current / target) * 100;
+        if(p < 0) p = 0;
+        document.getElementById('fill').style.width = p + "%";
+        
+        if(current < 0) {
+            remDisp.style.color = "var(--danger-color)";
+            document.getElementById('fill').style.background = "var(--danger-color)";
+        } else {
+            remDisp.style.color = "var(--main-color)";
+            document.getElementById('fill').style.background = "var(--main-color)";
+        }
+    }
+</script>
+
+</body>
+</html>
